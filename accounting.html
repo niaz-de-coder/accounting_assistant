@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accounting Environment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            min-height: 100vh;
+            color: #2c3e50;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .navbar-title {
+            font-size: 1.8em;
+            color: #2563eb;
+            font-weight: 700;
+        }
+
+        .office-name {
+            font-size: 1.1em;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .user-menu {
+            position: relative;
+        }
+
+        .user-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            font-size: 1.3em;
+            font-weight: 600;
+        }
+
+        .user-icon:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 10px 0;
+            min-width: 180px;
+            display: none;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dropdown-item:hover {
+            background: #f1f5f9;
+            color: #2563eb;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            margin-top: 80px;
+            display: flex;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: white;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.05);
+            padding: 30px 0;
+        }
+
+        .menu-item {
+            padding: 15px 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.05em;
+            color: #64748b;
+            border-left: 3px solid transparent;
+        }
+
+        .menu-item:hover {
+            background: #f8fafc;
+            color: #2563eb;
+        }
+
+        .menu-item.active {
+            background: #eff6ff;
+            color: #2563eb;
+            border-left-color: #2563eb;
+            font-weight: 600;
+        }
+
+        .menu-icon {
+            font-size: 1.3em;
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding: 40px;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .section-header {
+            margin-bottom: 30px;
+        }
+
+        .section-header h2 {
+            color: #2563eb;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .section-header p {
+            color: #64748b;
+            font-size: 1.05em;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #2563eb;
+            border: 2px solid #2563eb;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #eff6ff;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        /* Lists */
+        .item-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .list-item {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .list-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .list-item h3 {
+            color: #2563eb;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .list-item-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-header {
+            margin-bottom: 25px;
+        }
+
+        .modal-header h3 {
+            color: #2563eb;
+            font-size: 1.8em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+            color: #64748b;
+        }
+
+        .breadcrumb-item {
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .breadcrumb-item:hover {
+            color: #2563eb;
+        }
+
+        .breadcrumb-separator {
+            color: #cbd5e1;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: fixed;
+                bottom: 0;
+                top: auto;
+                padding: 10px 0;
+                display: flex;
+                overflow-x: auto;
+            }
+
+            .menu-item {
+                padding: 15px 20px;
+                border-left: none;
+                border-top: 3px solid transparent;
+                flex-direction: column;
+                gap: 5px;
+                font-size: 0.85em;
+            }
+
+            .menu-item.active {
+                border-left: none;
+                border-top-color: #2563eb;
+            }
+
+            .main-layout {
+                flex-direction: column;
+                margin-bottom: 80px;
+            }
+
+            .content-area {
+                padding: 20px;
+            }
+
+            .item-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <div class="navbar-title">Accounting Assistant</div>
+            <div class="office-name" id="officeName">Loading...</div>
+        </div>
+        <div class="user-menu">
+            <div class="user-icon" onclick="toggleDropdown()" id="userIcon">U</div>
+            <div class="dropdown-menu" id="dropdownMenu">
+                <div class="dropdown-item" id="userName">
+                    <span>👤</span>
+                    <span>User Name</span>
+                </div>
+                <div style="height: 1px; background: #e2e8f0; margin: 5px 0;"></div>
+                <div class="dropdown-item" onclick="logout()">
+                    <span>🚪</span>
+                    <span>Logout</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="menu-item active" onclick="showSection('journal')" id="menu-journal">
+                <span class="menu-icon">📝</span>
+                <span>Journal Entry</span>
+            </div>
+            <div class="menu-item" onclick="showSection('reports')" id="menu-reports">
+                <span class="menu-icon">📊</span>
+                <span>Financial Reports</span>
+            </div>
+            <div class="menu-item" onclick="showSection('settings')" id="menu-settings">
+                <span class="menu-icon">⚙️</span>
+                <span>Settings</span>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <!-- Journal Entry Section -->
+            <div id="journal-section" class="content-section active">
+                <div class="section-header">
+                    <h2>Journal Entry</h2>
+                    <p>Manage your accounting periods and entries</p>
+                </div>
+
+                <div id="journal-breadcrumb" class="breadcrumb"></div>
+
+                <div id="journal-content">
+                    <button class="btn-primary" onclick="openCreateYearModal()">
+                        <span>➕</span>
+                        <span>Create Year</span>
+                    </button>
+                    <div id="years-list" class="item-list"></div>
+                </div>
+            </div>
+
+            <!-- Financial Reports Section -->
+            <div id="reports-section" class="content-section">
+                <div class="section-header">
+                    <h2>Financial Reports</h2>
+                    <p>View your financial statements and reports</p>
+                </div>
+
+                <div class="item-list">
+                    <div class="list-item" onclick="showReportType('journal')">
+                        <h3>📔 Journal</h3>
+                        <p style="color: #64748b; margin-top: 10px;">View all journal entries</p>
+                    </div>
+                    <div class="list-item" onclick="showReportType('ledger')">
+                        <h3>📗 Ledger</h3>
+                        <p style="color: #64748b; margin-top: 10px;">Account-wise transactions</p>
+                    </div>
+                    <div class="list-item" onclick="showReportType('trial-balance')">
+                        <h3>⚖️ Trial Balance</h3>
+                        <p style="color: #64748b; margin-top: 10px;">Verify debits and credits</p>
+                    </div>
+                    <div class="list-item" onclick="showReportType('adjusted-trial')">
+                        <h3>📋 Adjusted Trial Balance</h3>
+                        <p style="color: #64748b; margin-top: 10px;">After adjustments</p>
+                    </div>
+                    <div class="list-item" onclick="showReportType('balance-sheet')">
+                        <h3>💼 Balance Sheet</h3>
+                        <p style="color: #64748b; margin-top: 10px;">Assets, liabilities, equity</p>
+                    </div>
+                    <div class="list-item" onclick="showReportType('closing-entry')">
+                        <h3>🔒 Closing Entry</h3>
+                        <p style="color: #64748b; margin-top: 10px;">Period-end entries</p>
+                    </div>
+                </div>
+
+                <div id="report-years-view" style="display: none;">
+                    <div class="breadcrumb">
+                        <span class="breadcrumb-item" onclick="backToReportTypes()">Reports</span>
+                        <span class="breadcrumb-separator">›</span>
+                        <span id="current-report-name"></span>
+                    </div>
+                    <div id="report-years-list" class="item-list"></div>
+                </div>
+
+                <div id="report-months-view" style="display: none;">
+                    <div class="breadcrumb">
+                        <span class="breadcrumb-item" onclick="backToReportTypes()">Reports</span>
+                        <span class="breadcrumb-separator">›</span>
+                        <span class="breadcrumb-item" id="report-year-nav"></span>
+                        <span class="breadcrumb-separator">›</span>
+                        <span>Months</span>
+                    </div>
+                    <div id="report-months-list" class="item-list"></div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settings-section" class="content-section">
+                <div class="section-header">
+                    <h2>Settings</h2>
+                    <p>Manage your office and account settings</p>
+                </div>
+
+                <div style="background: white; border-radius: 15px; padding: 30px; max-width: 600px;">
+                    <h3 style="color: #2563eb; margin-bottom: 20px;">Office Information</h3>
+                    <div style="margin-bottom: 15px;">
+                        <strong style="color: #64748b;">Office Name:</strong>
+                        <p id="settings-office-name" style="margin-top: 5px; font-size: 1.1em;">Loading...</p>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <strong style="color: #64748b;">Office Username:</strong>
+                        <p id="settings-office-username" style="margin-top: 5px; font-size: 1.1em;">Loading...</p>
+                    </div>
+                    <div>
+                        <strong style="color: #64748b;">Your Role:</strong>
+                        <p id="settings-role" style="margin-top: 5px; font-size: 1.1em;">Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Year Modal -->
+    <div id="createYearModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create New Year</h3>
+            </div>
+            <form onsubmit="createYear(event)">
+                <div class="form-group">
+                    <label for="year-amount">Year</label>
+                    <input type="number" id="year-amount" min="2000" max="2100" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary" style="flex: 1;">Create</button>
+                    <button type="button" class="btn-secondary" onclick="closeModal('createYearModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Date Modal -->
+<div id="createDateModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Create Date Entry</h3>
+            <p style="color: #64748b; margin-top: 5px; font-size: 0.9em;">
+                For: <span id="current-month-year"></span>
+            </p>
+        </div>
+        <form onsubmit="createDate(event)">
+            <div class="form-group">
+                <label for="date-day">Select Day</label>
+                <select id="date-day" required>
+                    <option value="">Choose a day</option>
+                    <!-- Days will be populated by JavaScript -->
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="submit" class="btn-primary" style="flex: 1;">Create</button>
+                <button type="button" class="btn-secondary" onclick="closeModal('createDateModal')">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+    <script src="accounting.js"></script>
+</body>
+</html>
