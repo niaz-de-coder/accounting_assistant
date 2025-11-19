@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Accounting Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            min-height: 100vh;
+            color: #2c3e50;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .navbar-title {
+            font-size: 1.8em;
+            color: #2563eb;
+            font-weight: 700;
+        }
+
+        .user-menu {
+            position: relative;
+        }
+
+        .user-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            font-size: 1.3em;
+            font-weight: 600;
+        }
+
+        .user-icon:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 10px 0;
+            min-width: 180px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dropdown-item:hover {
+            background: #f1f5f9;
+            color: #2563eb;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: #e2e8f0;
+            margin: 5px 0;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-top: 100px;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 100px);
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 550px;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .welcome-text {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .welcome-text h2 {
+            color: #2563eb;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .welcome-text p {
+            color: #64748b;
+            font-size: 1.05em;
+        }
+
+        .tab-buttons {
+            display: flex;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #e2e8f0;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 15px;
+            background: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #64748b;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .tab-button:hover:not(.active) {
+            background: #f1f5f9;
+        }
+
+        .form-content {
+            display: none;
+        }
+
+        .form-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .error-message {
+            color: #dc2626;
+            font-size: 0.9em;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .info-box p {
+            color: #1e40af;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+
+            .navbar-title {
+                font-size: 1.4em;
+            }
+
+            .form-container {
+                padding: 30px 20px;
+            }
+
+            .welcome-text h2 {
+                font-size: 1.6em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-title">Accounting Assistant</div>
+        <div class="user-menu">
+            <div class="user-icon" onclick="toggleDropdown()" id="userIcon">U</div>
+            <div class="dropdown-menu" id="dropdownMenu">
+                <div class="dropdown-item" id="userName">
+                    <span>👤</span>
+                    <span>User Name</span>
+                </div>
+                <div class="dropdown-divider"></div>
+                <div class="dropdown-item" onclick="logout()">
+                    <span>🚪</span>
+                    <span>Logout</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="form-container">
+            <div class="welcome-text">
+                <h2>Office Management</h2>
+                <p>Join an existing office or create your own</p>
+            </div>
+
+            <div class="tab-buttons">
+                <button class="tab-button active" onclick="switchTab('join')">Join Office</button>
+                <button class="tab-button" onclick="switchTab('create')">Create Office</button>
+            </div>
+
+            <!-- Join Office Form -->
+            <div id="join" class="form-content active">
+                <div class="info-box">
+                    <p>Enter the office credentials provided by your office administrator to join.</p>
+                </div>
+                <form onsubmit="handleJoinOffice(event)">
+                    <div class="form-group">
+                        <label for="join-username">Office Username or Email</label>
+                        <input type="text" id="join-username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="join-password">Office Password</label>
+                        <input type="password" id="join-password" required>
+                        <div class="error-message" id="join-error"></div>
+                    </div>
+                    <button type="submit" class="submit-btn">Join Office</button>
+                </form>
+            </div>
+
+            <!-- Create Office Form -->
+            <div id="create" class="form-content">
+                <div class="info-box">
+                    <p>Create a new office and become the administrator. You can invite team members later.</p>
+                </div>
+                <form onsubmit="handleCreateOffice(event)">
+                    <div class="form-group">
+                        <label for="create-office-name">Office Name</label>
+                        <input type="text" id="create-office-name" placeholder="e.g., ABC Corporation" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="create-office-username">Office Username</label>
+                        <input type="text" id="create-office-username" placeholder="Unique username for your office" required>
+                        <div class="error-message" id="username-error"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="create-office-email">Office Email</label>
+                        <input type="email" id="create-office-email" placeholder="office@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="create-office-password">Office Password</label>
+                        <input type="password" id="create-office-password" minlength="6" required>
+                    </div>
+                    <button type="submit" class="submit-btn">Create Office</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get user info from session
+        window.onload = function() {
+            fetch('get_user.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('userName').innerHTML = `
+                            <span>👤</span>
+                            <span>${data.user.name}</span>
+                        `;
+                        // Set user initial
+                        const initial = data.user.name.charAt(0).toUpperCase();
+                        document.getElementById('userIcon').textContent = initial;
+                    } else {
+                        window.location.href = 'index.html';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                });
+        };
+
+        function toggleDropdown() {
+            const dropdown = document.getElementById('dropdownMenu');
+            dropdown.classList.toggle('show');
+        }
+
+        // Close dropdown when clicking outside
+        window.onclick = function(event) {
+            if (!event.target.matches('.user-icon')) {
+                const dropdown = document.getElementById('dropdownMenu');
+                if (dropdown.classList.contains('show')) {
+                    dropdown.classList.remove('show');
+                }
+            }
+        };
+
+        function logout() {
+            fetch('logout.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        window.location.href = 'index.html';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    window.location.href = 'index.html';
+                });
+        }
+
+        function switchTab(tab) {
+            const tabs = document.querySelectorAll('.tab-button');
+            const contents = document.querySelectorAll('.form-content');
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            contents.forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab).classList.add('active');
+        }
+
+        async function handleJoinOffice(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('join-username').value;
+            const password = document.getElementById('join-password').value;
+
+            try {
+                const response = await fetch('join_office.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Successfully joined office: ' + data.office_name);
+                    window.location.href = 'accounting.html';
+                } else {
+                    const errorDiv = document.getElementById('join-error');
+                    errorDiv.textContent = data.message;
+                    errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                alert('Connection error. Please make sure the server is running.');
+            }
+        }
+
+        async function handleCreateOffice(event) {
+            event.preventDefault();
+            
+            const formData = {
+                office_name: document.getElementById('create-office-name').value,
+                office_username: document.getElementById('create-office-username').value,
+                office_email: document.getElementById('create-office-email').value,
+                office_password: document.getElementById('create-office-password').value
+            };
+
+            try {
+                const response = await fetch('create_office.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Office created successfully!');
+                    window.location.href = 'accounting.html';
+                } else {
+                    const errorDiv = document.getElementById('username-error');
+                    errorDiv.textContent = data.message;
+                    errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                alert('Connection error. Please make sure the server is running.');
+            }
+        }
+    </script>
+</body>
+</html>
